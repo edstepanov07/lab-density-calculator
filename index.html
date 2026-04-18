@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лабораторный калькулятор плотности</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #dbe3ee;
+      --accent: #0f766e;
+      --accent-2: #115e59;
+      --warn-bg: #fff7ed;
+      --warn-text: #9a3412;
+      --ok-bg: #ecfdf5;
+      --ok-text: #166534;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef4f8 100%);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    .hero {
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.1;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+      max-width: 780px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+    }
+
+    .section-title {
+      margin: 18px 0 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cfd8e3;
+      background: #fff;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #6aa9a2;
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.10);
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      min-height: 46px;
+      padding: 0 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .primary:hover { background: var(--accent-2); }
+
+    .secondary {
+      background: #eef2f7;
+      color: var(--text);
+    }
+
+    .secondary:hover { background: #e5ebf3; }
+
+    .status {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+      font-size: 15px;
+      display: none;
+      white-space: pre-line;
+    }
+
+    .status.warn {
+      display: block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fdba74;
+    }
+
+    .status.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #86efac;
+    }
+
+    .result-block {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fbfdff;
+    }
+
+    .result-block h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .result-block .mono {
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 15px;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    .main-value {
+      font-size: 30px;
+      font-weight: 800;
+      margin: 8px 0 4px;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .rule-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Лабораторный калькулятор плотности</h1>
+      <p>
+        Режим 1. Пересчет плотности по формуле <strong>ρ₂ = ρ₁ + k × (t₁ − t₂)</strong>.
+        Калькулятор не подставляет отсутствующие данные и при нехватке параметров прямо указывает, чего именно не хватает.
+      </p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Ввод данных</h2>
+
+        <div class="section-title">Исходные параметры</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="rho1">Исходная плотность ρ₁</label>
+            <input id="rho1" type="number" step="any" placeholder="Например: 897" />
+          </div>
+
+          <div class="field">
+            <label for="rhoUnit">Единица плотности</label>
+            <select id="rhoUnit">
+              <option value="kg">кг/м³</option>
+              <option value="g">г/см³</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="t1">Исходная температура t₁, °C</label>
+            <input id="t1" type="number" step="any" placeholder="Например: 28" />
+          </div>
+
+          <div class="field">
+            <label for="t2">Целевая температура t₂, °C</label>
+            <input id="t2" type="number" step="any" placeholder="Например: 20" />
+          </div>
+        </div>
+
+        <div class="section-title">Температурная поправка</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="kValue">Коэффициент k</label>
+            <input id="kValue" type="number" step="any" placeholder="Например: 0.00075" />
+          </div>
+
+          <div class="field">
+            <label for="kUnit">Единица коэффициента k</label>
+            <select id="kUnit">
+              <option value="kg">кг/м³ на 1 °C</option>
+              <option value="g">г/см³ на 1 °C</option>
+            </select>
+          </div>
+
+          <div class="field wide">
+            <label for="sampleName">Название образца (необязательно)</label>
+            <input id="sampleName" type="text" placeholder="Например: ДТ + биодобавка 10%" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="calcBtn">Рассчитать</button>
+          <button class="secondary" id="clearBtn">Очистить</button>
+          <button class="secondary" id="exampleBtn">Подставить пример</button>
+        </div>
+
+        <div class="footer-note">
+          Примечание: если коэффициент <strong>k</strong> не введен, расчет не выполняется. Калькулятор не придумывает коэффициенты автоматически.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Результат</h2>
+
+        <div id="statusBox" class="status"></div>
+
+        <div class="result-block">
+          <h3>1. Исходные данные</h3>
+          <div class="mono" id="dataOut">Нет данных для расчета.</div>
+        </div>
+
+        <div class="result-block">
+          <h3>2. Формула</h3>
+          <div class="mono">ρ₂ = ρ₁ + k × (t₁ − t₂)</div>
+        </div>
+
+        <div class="result-block">
+          <h3>3. Подстановка</h3>
+          <div class="mono" id="substitutionOut">—</div>
+        </div>
+
+        <div class="result-block">
+          <h3>4. Результат</h3>
+          <div class="main-value" id="resultMain">—</div>
+          <div class="subtle" id="resultExtra">Здесь будет показан расчет после ввода всех обязательных данных.</div>
+        </div>
+
+        <div class="result-block">
+          <h3>5. Краткий вывод</h3>
+          <div class="mono" id="conclusionOut">—</div>
+        </div>
+
+        <div class="section-title">Правила расчета</div>
+        <ul class="rule-list">
+          <li>используется только линейная формула пересчета плотности;</li>
+          <li>коэффициент k берется только из ввода пользователя;</li>
+          <li>если данных не хватает, калькулятор прямо указывает, чего именно не хватает;</li>
+          <li>единицы сохраняются в формате пользователя;</li>
+          <li>при необходимости выполняется перевод: 1 г/см³ = 1000 кг/м³.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rho1El = document.getElementById('rho1');
+    const rhoUnitEl = document.getElementById('rhoUnit');
+    const t1El = document.getElementById('t1');
+    const t2El = document.getElementById('t2');
+    const kValueEl = document.getElementById('kValue');
+    const kUnitEl = document.getElementById('kUnit');
+    const sampleNameEl = document.getElementById('sampleName');
+
+    const statusBox = document.getElementById('statusBox');
+    const dataOut = document.getElementById('dataOut');
+    const substitutionOut = document.getElementById('substitutionOut');
+    const resultMain = document.getElementById('resultMain');
+    const resultExtra = document.getElementById('resultExtra');
+    const conclusionOut = document.getElementById('conclusionOut');
+
+    const fmt = (num, digits = 6) => {
+      if (!Number.isFinite(num)) return '—';
+      const rounded = Number(num.toFixed(digits));
+      return String(rounded).replace('.', ',');
+    };
+
+    function setStatus(message = '', type = '') {
+      statusBox.className = 'status';
+      statusBox.textContent = message;
+      if (message && type) statusBox.classList.add(type);
+    }
+
+    function densityUnitText(unit) {
+      return unit === 'kg' ? 'кг/м³' : 'г/см³';
+    }
+
+    function kUnitText(unit) {
+      return unit === 'kg' ? 'кг/м³ на 1 °C' : 'г/см³ на 1 °C';
+    }
+
+    function toKgPerM3(value, unit) {
+      return unit === 'g' ? value * 1000 : value;
+    }
+
+    function fromKgPerM3(value, unit) {
+      return unit === 'g' ? value / 1000 : value;
+    }
+
+    function validateInputs() {
+      const missing = [];
+      if (rho1El.value === '') missing.push('исходная плотность ρ₁');
+      if (t1El.value === '') missing.push('исходная температура t₁');
+      if (t2El.value === '') missing.push('целевая температура t₂');
+      if (kValueEl.value === '') missing.push('коэффициент температурной поправки k');
+      return missing;
+    }
+
+    function renderInitial() {
+      const sample = sampleNameEl.value.trim();
+      const rho1 = rho1El.value;
+      const t1 = t1El.value;
+      const t2 = t2El.value;
+      const k = kValueEl.value;
+
+      const lines = [];
+      if (sample) lines.push(`Образец: ${sample}`);
+      lines.push(`ρ₁ = ${rho1 || '—'} ${densityUnitText(rhoUnitEl.value)}`);
+      lines.push(`t₁ = ${t1 || '—'} °C`);
+      lines.push(`t₂ = ${t2 || '—'} °C`);
+      lines.push(`k = ${k || '—'} ${kUnitText(kUnitEl.value)}`);
+      dataOut.textContent = lines.join('\n');
+    }
+
+    function calculate() {
+      renderInitial();
+
+      const missing = validateInputs();
+      if (missing.length > 0) {
+        setStatus('Недостаточно данных для расчета.\nНе хватает: ' + missing.join('; ') + '.', 'warn');
+        substitutionOut.textContent = 'Расчет невозможен до ввода всех обязательных параметров.';
+        resultMain.textContent = '—';
+        resultExtra.textContent = 'Введите все обязательные данные.';
+        conclusionOut.textContent = 'Расчет не выполнен, так как отсутствуют обязательные исходные данные.';
+        return;
+      }
+
+      const rho1Input = Number(rho1El.value);
+      const t1 = Number(t1El.value);
+      const t2 = Number(t2El.value);
+      const kInput = Number(kValueEl.value);
+
+      if (![rho1Input, t1, t2, kInput].every(Number.isFinite)) {
+        setStatus('Расчет невозможен: одно или несколько значений введены некорректно.', 'warn');
+        substitutionOut.textContent = 'Проверьте числовой формат введенных данных.';
+        resultMain.textContent = '—';
+        resultExtra.textContent = 'Допустим только числовой ввод.';
+        conclusionOut.textContent = 'Расчет не выполнен из-за некорректного формата данных.';
+        return;
+      }
+
+      const rho1Kg = toKgPerM3(rho1Input, rhoUnitEl.value);
+      const kKg = toKgPerM3(kInput, kUnitEl.value);
+      const deltaT = t1 - t2;
+      const rho2Kg = rho1Kg + kKg * deltaT;
+      const rho2Out = fromKgPerM3(rho2Kg, rhoUnitEl.value);
+
+      const kConvertedText = kUnitEl.value === rhoUnitEl.value
+        ? `Коэффициент k используется без перевода: ${fmt(kInput)} ${kUnitText(kUnitEl.value)}.`
+        : `Коэффициент k переведен в единицу расчета: ${fmt(kInput)} ${kUnitText(kUnitEl.value)} = ${fmt(fromKgPerM3(kKg, rhoUnitEl.value))} ${rhoUnitEl.value === 'kg' ? 'кг/м³' : 'г/см³'} на 1 °C.`;
+
+      const kForDisplayedSubstitution = fromKgPerM3(kKg, rhoUnitEl.value);
+
+      substitutionOut.textContent =
+        `ρ₂ = ρ₁ + k × (t₁ − t₂)\n` +
+        `ρ₂ = ${fmt(rho1Input)} + ${fmt(kForDisplayedSubstitution)} × (${fmt(t1)} − ${fmt(t2)})\n` +
+        `ρ₂ = ${fmt(rho1Input)} + ${fmt(kForDisplayedSubstitution)} × ${fmt(deltaT)}\n` +
+        `ρ₂ = ${fmt(rho2Out)} ${densityUnitText(rhoUnitEl.value)}`;
+
+      resultMain.textContent = `${fmt(rho2Out)} ${densityUnitText(rhoUnitEl.value)}`;
+
+      const altUnit = rhoUnitEl.value === 'kg' ? 'г/см³' : 'кг/м³';
+      const altValue = rhoUnitEl.value === 'kg' ? rho2Kg / 1000 : rho2Kg;
+
+      resultExtra.textContent =
+        `${kConvertedText} Эквивалентный результат: ${fmt(altValue)} ${altUnit}.`;
+
+      conclusionOut.textContent =
+        `При пересчете плотности с ${fmt(t1)} °C до ${fmt(t2)} °C по коэффициенту k = ${fmt(kInput)} ${kUnitText(kUnitEl.value)} получаем ρ₂ = ${fmt(rho2Out)} ${densityUnitText(rhoUnitEl.value)}.`;
+
+      setStatus('Расчет выполнен строго по введенным данным пользователя.', 'ok');
+    }
+
+    function clearAll() {
+      rho1El.value = '';
+      t1El.value = '';
+      t2El.value = '';
+      kValueEl.value = '';
+      sampleNameEl.value = '';
+      rhoUnitEl.value = 'kg';
+      kUnitEl.value = 'kg';
+      setStatus('', '');
+      dataOut.textContent = 'Нет данных для расчета.';
+      substitutionOut.textContent = '—';
+      resultMain.textContent = '—';
+      resultExtra.textContent = 'Здесь будет показан расчет после ввода всех обязательных данных.';
+      conclusionOut.textContent = '—';
+    }
+
+    function fillExample() {
+      rho1El.value = '897';
+      rhoUnitEl.value = 'kg';
+      t1El.value = '28';
+      t2El.value = '20';
+      kValueEl.value = '0.00075';
+      kUnitEl.value = 'g';
+      sampleNameEl.value = 'Пример из лабораторного расчета';
+      calculate();
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+    document.getElementById('clearBtn').addEventListener('click', clearAll);
+    document.getElementById('exampleBtn').addEventListener('click', fillExample);
+
+    [rho1El, rhoUnitEl, t1El, t2El, kValueEl, kUnitEl, sampleNameEl].forEach(el => {
+      el.addEventListener('input', renderInitial);
+      el.addEventListener('change', renderInitial);
+    });
+
+    renderInitial();
+  </script>
+</body>
+</html>
